@@ -3,150 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142B4A">
-
+  <meta name="theme-color" content="#061638">
   <title>MyBudget | Gestion financière</title>
-
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body data-theme="dark">
 
-  <div class="app-layout">
+<div class="app-layout">
 
-    <!-- NAVIGATION -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">M</div>
-        <span>MyBudget</span>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <span>MyBudget</span>
+    </div>
+
+    <p class="nav-heading">MENU PRINCIPAL</p>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-link active">▦ Tableau de bord</a>
+      <a href="#" class="nav-link">↗ Transactions</a>
+      <a href="#" class="nav-link">◷ Budgets</a>
+      <a href="#" class="nav-link">▤ Catégories</a>
+      <a href="#" class="nav-link">▥ Statistiques</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="#" class="nav-link">⚙ Paramètres</a>
+      <p>MyBudget v1.0</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <p class="text-secondary" id="current-date"></p>
+        <h1>Tableau de bord</h1>
       </div>
 
-      <p class="nav-heading">MENU PRINCIPAL</p>
-
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-link active">▦ Tableau de bord</a>
-        <a href="#" class="nav-link">↗ Transactions</a>
-        <a href="#" class="nav-link">◷ Budgets</a>
-        <a href="#" class="nav-link">▤ Catégories</a>
-        <a href="#" class="nav-link">▥ Statistiques</a>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <a href="#" class="nav-link">⚙ Paramètres</a>
-        <p>MyBudget v1.0</p>
+      <div class="profile">
+        <div class="avatar">A</div>
+        <div>
+          <strong>Mon compte</strong>
+          <p class="text-secondary">Utilisateur</p>
+        </div>
       </div>
-    </aside>
 
-    <!-- CONTENU PRINCIPAL -->
-    <main class="main-content">
+      <button class="theme-toggle" id="theme-toggle"
+        type="button" aria-label="Changer de thème">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label">Mode clair</span>
+        <span class="theme-dot"></span>
+      </button>
+    </header>
 
-      <header class="topbar">
+    <!-- BALANCE -->
+    <section class="balance-card">
+      <div>
+        <p>Solde total disponible</p>
+        <h2 id="balance">250 000 FCFA</h2>
+        <span>Vue d'ensemble de vos finances</span>
+      </div>
+      <div class="balance-icon">◈</div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="summary-grid">
+
+      <article class="card summary-card">
+        <div class="summary-icon income-icon">↙</div>
+        <p class="text-secondary">Revenus</p>
+        <h2 class="text-success">300 000 FCFA</h2>
+        <small>Ce mois-ci</small>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-icon expense-icon">↗</div>
+        <p class="text-secondary">Dépenses</p>
+        <h2 class="text-danger">50 000 FCFA</h2>
+        <small>Ce mois-ci</small>
+      </article>
+
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section class="card transactions-card">
+
+      <div class="section-header">
         <div>
-          <p class="text-secondary" id="current-date"></p>
-          <h1>Tableau de bord</h1>
+          <h2>Transactions récentes</h2>
+          <p class="text-secondary">Suivez vos dernières opérations</p>
         </div>
 
-        <div class="profile">
-          <div class="avatar">A</div>
-          <div>
-            <strong>Mon compte</strong>
-            <p class="text-secondary">Utilisateur</p>
+        <button class="btn-primary" id="add-transaction">
+          + Ajouter
+        </button>
+      </div>
+
+      <div class="transaction-list">
+
+        <div class="transaction">
+          <div class="transaction-icon">🛒</div>
+          <div class="transaction-info">
+            <strong>Courses alimentaires</strong>
+            <small>Alimentation · Aujourd'hui</small>
           </div>
-        </div>
-      </header>
-
-      <!-- SOLDE PRINCIPAL -->
-      <section class="balance-card">
-        <div>
-          <p>Solde total disponible</p>
-          <h2 id="balance">250 000 FCFA</h2>
-          <span>Vue d'ensemble de vos finances</span>
-        </div>
-        <div class="balance-icon">◈</div>
-      </section>
-
-      <!-- INDICATEURS -->
-      <section class="summary-grid">
-
-        <article class="card summary-card">
-          <div class="summary-icon income-icon">↙</div>
-          <p class="text-secondary">Revenus</p>
-          <h2 class="text-success">300 000 FCFA</h2>
-          <small>Ce mois-ci</small>
-        </article>
-
-        <article class="card summary-card">
-          <div class="summary-icon expense-icon">↗</div>
-          <p class="text-secondary">Dépenses</p>
-          <h2 class="text-danger">50 000 FCFA</h2>
-          <small>Ce mois-ci</small>
-        </article>
-
-      </section>
-
-      <!-- TRANSACTIONS -->
-      <section class="card transactions-card">
-
-        <div class="section-header">
-          <div>
-            <h2>Transactions récentes</h2>
-            <p class="text-secondary">Suivez vos dernières opérations</p>
-          </div>
-
-          <button class="btn-primary" id="add-transaction">
-            + Ajouter
-          </button>
+          <strong class="text-danger">-25 000 FCFA</strong>
         </div>
 
-        <div class="transaction-list">
-
-          <div class="transaction">
-            <div class="transaction-icon">🛒</div>
-            <div class="transaction-info">
-              <strong>Courses alimentaires</strong>
-              <small>Alimentation · Aujourd'hui</small>
-            </div>
-            <strong class="text-danger">-25 000 FCFA</strong>
+        <div class="transaction">
+          <div class="transaction-icon">💼</div>
+          <div class="transaction-info">
+            <strong>Salaire</strong>
+            <small>Revenus · Ce mois-ci</small>
           </div>
-
-          <div class="transaction">
-            <div class="transaction-icon">💼</div>
-            <div class="transaction-info">
-              <strong>Salaire</strong>
-              <small>Revenus · Ce mois-ci</small>
-            </div>
-            <strong class="text-success">+300 000 FCFA</strong>
-          </div>
-
-          <div class="transaction">
-            <div class="transaction-icon">🚕</div>
-            <div class="transaction-info">
-              <strong>Transport</strong>
-              <small>Déplacement · Cette semaine</small>
-            </div>
-            <strong class="text-danger">-15 000 FCFA</strong>
-          </div>
-
-          <div class="transaction">
-            <div class="transaction-icon">📱</div>
-            <div class="transaction-info">
-              <strong>Internet</strong>
-              <small>Abonnement · Ce mois-ci</small>
-            </div>
-            <strong class="text-danger">-10 000 FCFA</strong>
-          </div>
-
+          <strong class="text-success">+300 000 FCFA</strong>
         </div>
-      </section>
 
-      <footer class="footer">
-        MyBudget © 2026 — Gérez votre argent intelligemment.
-      </footer>
+        <div class="transaction">
+          <div class="transaction-icon">🚕</div>
+          <div class="transaction-info">
+            <strong>Transport</strong>
+            <small>Déplacement · Cette semaine</small>
+          </div>
+          <strong class="text-danger">-15 000 FCFA</strong>
+        </div>
 
-    </main>
-  </div>
+        <div class="transaction">
+          <div class="transaction-icon">📱</div>
+          <div class="transaction-info">
+            <strong>Internet</strong>
+            <small>Abonnement · Ce mois-ci</small>
+          </div>
+          <strong class="text-danger">-10 000 FCFA</strong>
+        </div>
 
-  <script src="js/app.js"></script>
+      </div>
+    </section>
 
+    <footer class="footer">
+      MyBudget © 2026 — Gérez votre argent intelligemment.
+    </footer>
+
+  </main>
+</div>
+
+<script src="js/app.js"></script>
 </body>
 </html>

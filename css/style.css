@@ -531,3 +531,336 @@ select:focus-visible {
   outline: 3px solid var(--turquoise);
   outline-offset: 3px;
 }
+
+/* =========================================
+   MENU MOBILE — MYBUDGET
+========================================= */
+
+/* Bouton hamburger : masqué sur ordinateur */
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  transition: background 0.25s, transform 0.25s;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  border-radius: 5px;
+  background: var(--text-primary);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+/* Animation du hamburger */
+
+.menu-toggle.is-open span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.is-open span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Fond sombre derrière le menu */
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+.menu-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Panneau de navigation */
+
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1001;
+  width: min(290px, 85vw);
+  padding: 25px 20px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transform: translateX(-105%);
+  transition: transform 0.35s ease;
+}
+
+.mobile-menu.is-open {
+  transform: translateX(0);
+}
+
+/* En-tête du menu */
+
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 35px;
+}
+
+.menu-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 25px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.menu-close:hover {
+  transform: rotate(90deg);
+}
+
+/* Liens de navigation */
+
+.mobile-menu .nav-heading {
+  margin-bottom: 15px;
+}
+
+.mobile-menu .nav-link {
+  display: flex;
+  align-items: center;
+  padding: 13px 14px;
+  margin-bottom: 7px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s,
+    transform 0.2s;
+}
+
+.mobile-menu .nav-link:hover,
+.mobile-menu .nav-link.active {
+  background: var(--surface-secondary);
+  color: var(--turquoise);
+  transform: translateX(3px);
+}
+
+.mobile-menu .sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+/* Adaptation aux téléphones */
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: flex;
+  }
+
+  .topbar {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar > div:first-of-type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+}
+
+/* Respect des préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle,
+  .menu-toggle span,
+  .menu-overlay,
+  .mobile-menu,
+  .mobile-menu .nav-link {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================
+   CARTE ÉPARGNE — MYBUDGET
+========================================= */
+
+.summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.savings-card {
+  gap: 10px;
+  min-width: 0;
+  border-color: var(--turquoise-light);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.savings-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(18, 214, 194, 0.12);
+}
+
+.savings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.savings-icon {
+  background: var(--turquoise-light);
+  color: var(--turquoise);
+}
+
+.savings-status {
+  color: var(--success);
+  background: var(--success-light);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.savings-card h2 {
+  color: var(--turquoise);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.savings-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.savings-progress-info small,
+.savings-details small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.savings-progress-info strong {
+  color: var(--turquoise);
+  font-size: 13px;
+}
+
+.savings-progress-track {
+  height: 9px;
+  background: var(--surface-secondary);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.savings-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--turquoise), var(--success));
+  border-radius: 20px;
+  transition: width 0.6s ease;
+}
+
+.savings-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.savings-details strong {
+  color: var(--text-primary);
+}
+
+.savings-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.savings-actions button {
+  flex: 1;
+  padding: 9px 6px;
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--turquoise);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.savings-actions button:hover {
+  transform: translateY(-2px);
+  background: var(--turquoise-light);
+}
+
+.savings-edit {
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-decoration: underline;
+  padding: 5px;
+  justify-self: start;
+}
+
+.savings-edit:hover {
+  color: var(--turquoise);
+}
+
+/* Adaptation tablette */
+
+@media (max-width: 900px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Adaptation téléphone */
+
+@media (max-width: 560px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .savings-card h2 {
+    font-size: 21px;
+  }
+}
+
+/* Accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  .savings-card,
+  .savings-progress-bar,
+  .savings-actions button {
+    transition: none;
+  }
+}
+

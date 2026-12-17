@@ -11,7 +11,8 @@
 <body data-theme="dark">
 
 <div class="app-layout">
-
+  <!-- OVERLAY DU MENU MOBILE -->
+  <div class="menu-overlay" id="menu-overlay"></div>
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="brand">
@@ -34,11 +35,44 @@
       <p>MyBudget v1.0</p>
     </div>
   </aside>
+  <!-- MENU MOBILE -->
+  <nav class="mobile-menu" id="mobile-menu"
+    aria-label="Navigation mobile">
 
+    <div class="mobile-menu-header">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <span>MyBudget</span>
+      </div>
+      <button class="menu-close" id="menu-close"
+        type="button" aria-label="Fermer le menu">×</button>
+    </div>
+
+    <p class="nav-heading">MENU PRINCIPAL</p>
+
+    <a href="#" class="nav-link active">▦ Tableau de bord</a>
+    <a href="#" class="nav-link">↗ Transactions</a>
+    <a href="#" class="nav-link">◉ Épargne</a>
+    <a href="#" class="nav-link">◷ Budgets</a>
+    <a href="#" class="nav-link">▤ Catégories</a>
+    <a href="#" class="nav-link">▥ Statistiques</a>
+
+    <div class="sidebar-bottom">
+      <a href="#" class="nav-link">⚙ Paramètres</a>
+      <p>MyBudget v1.0</p>
+    </div>
+  </nav>
   <!-- MAIN -->
   <main class="main-content">
 
     <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle"
+        type="button" aria-label="Ouvrir le menu"
+        aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <div>
         <p class="text-secondary" id="current-date"></p>
         <h1>Tableau de bord</h1>
@@ -85,6 +119,44 @@
         <p class="text-secondary">Dépenses</p>
         <h2 class="text-danger">50 000 FCFA</h2>
         <small>Ce mois-ci</small>
+      </article>
+
+      <!-- CARTE ÉPARGNE -->
+      <article class="card summary-card savings-card">
+
+        <div class="savings-heading">
+          <div class="summary-icon savings-icon">🐷</div>
+          <span class="savings-status">En cours</span>
+        </div>
+
+        <p class="text-secondary">Mon épargne</p>
+
+        <h2 id="savings-amount">150 000 FCFA</h2>
+
+        <div class="savings-progress-info">
+          <small>Progression</small>
+          <strong id="savings-percent">30 %</strong>
+        </div>
+
+        <div class="savings-progress-track">
+          <div class="savings-progress-bar" id="savings-progress"
+               style="width: 30%"></div>
+        </div>
+
+        <div class="savings-details">
+          <small>Objectif : <strong id="savings-target">500 000 FCFA</strong></small>
+          <small id="savings-remaining">350 000 FCFA restants</small>
+        </div>
+
+        <div class="savings-actions">
+          <button type="button" id="savings-add">+ Dépôt</button>
+          <button type="button" id="savings-withdraw">− Retrait</button>
+        </div>
+
+        <button type="button" class="savings-edit" id="savings-edit-target">
+          Modifier mon objectif
+        </button>
+
       </article>
 
     </section>
@@ -154,3 +226,5 @@
 <script src="js/app.js"></script>
 </body>
 </html>
+0
+

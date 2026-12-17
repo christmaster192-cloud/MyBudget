@@ -2,7 +2,76 @@
 // MYBUDGET — APPLICATION JAVASCRIPT
 // ==========================================
 
+
 document.addEventListener("DOMContentLoaded", () => {
+
+  // ==========================================
+  // MOTEUR DES FENÊTRES MODALES
+  // ==========================================
+
+  const appModal = document.getElementById("app-modal");
+  const appModalForm = document.getElementById("app-modal-form");
+  const modalTitle = document.getElementById("modal-title");
+  const modalDescription = document.getElementById("modal-description");
+  const modalBody = document.getElementById("modal-body");
+  const modalSubmit = document.getElementById("modal-submit");
+  const modalClose = document.getElementById("modal-close");
+  const modalCancel = document.getElementById("modal-cancel");
+
+  let modalSubmitCallback = null;
+
+  function closeModal() {
+    if (!appModal) return;
+
+    appModal.classList.remove("active");
+    appModal.setAttribute("aria-hidden", "true");
+    modalSubmitCallback = null;
+  }
+
+  function openModal(options) {
+    if (!appModal || !appModalForm || !modalBody) return;
+
+    modalTitle.textContent = options.title || "MyBudget";
+    modalDescription.textContent = options.description || "";
+    modalBody.innerHTML = options.body || "";
+    modalSubmit.textContent = options.submitText || "Enregistrer";
+
+    modalSubmitCallback = options.onSubmit || null;
+
+    appModal.classList.add("active");
+    appModal.setAttribute("aria-hidden", "false");
+
+    const firstField = modalBody.querySelector("input, select");
+    if (firstField) {
+      setTimeout(() => firstField.focus(), 100);
+    }
+  }
+
+  if (modalClose) {
+    modalClose.addEventListener("click", closeModal);
+  }
+
+  if (modalCancel) {
+    modalCancel.addEventListener("click", closeModal);
+  }
+
+  if (appModal) {
+    appModal.addEventListener("click", (event) => {
+      if (event.target === appModal) closeModal();
+    });
+  }
+
+  if (appModalForm) {
+    appModalForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (typeof modalSubmitCallback === "function") {
+        modalSubmitCallback(new FormData(appModalForm));
+      }
+    });
+  }
+
+
 
   // ==========================================
   // GESTION DU THÈME
@@ -105,6 +174,263 @@ document.addEventListener("DOMContentLoaded", () => {
       link.addEventListener("click", closeMenu);
     });
   }
+
+  // ==========================================
+  // GESTION DES CATÉGORIES
+  // ==========================================
+
+  const CATEGORY_STORAGE_KEY = "mybudget-categories-v1";
+
+  const defaultCategories = {
+    expense: [
+      "Alimentation",
+      "Transport",
+      "Logement",
+      "Santé",
+      "Abonnement",
+      "Loisirs",
+      "Éducation",
+      "Shopping",
+      "Autre"
+    ],
+    income: [
+      "Salaire",
+      "Primes",
+      "Activités secondaires",
+      "Investissements",
+      "Autres revenus"
+    ]
+  };
+
+  let categories = {
+    expense: [...defaultCategories.expense],
+    income: [...defaultCategories.income]
+  };
+
+  try {
+    const savedCategories = JSON.parse(
+      localStorage.getItem(CATEGORY_STORAGE_KEY)
+    );
+
+    if (savedCategories && typeof savedCategories === "object") {
+      ["expense", "income"].forEach((type) => {
+        if (Array.isArray(savedCategories[type])) {
+          categories[type] = savedCategories[type].filter(
+            (item) => typeof item === "string" && item.trim()
+          );
+        }
+      });
+    }
+  } catch (error) {
+    console.warn("Erreur de récupération des catégories.", error);
+  }
+
+  const expenseCategories = document.getElementById("expense-categories");
+  const incomeCategories = document.getElementById("income-categories");
+  const addCategoryButton = document.getElementById("add-category");
+
+  function saveCategories() {
+    try {
+      localStorage.setItem(
+        CATEGORY_STORAGE_KEY,
+        JSON.stringify(categories)
+      );
+      return true;
+    } catch (error) {
+      alert("Impossible de sauvegarder les catégories.");
+      console.error(error);
+      return false;
+    }
+  }
+
+  function renderCategoryGroup(type, container) {
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    categories[type].forEach((category, index) => {
+      const item = document.createElement("div");
+      item.className = "category-item";
+
+      const name = document.createElement("span");
+      name.className = "category-name";
+      name.textContent = category;
+
+      const actions = document.createElement("div");
+      actions.className = "category-actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "category-action edit";
+      editButton.textContent = "Modifier";
+      editButton.addEventListener("click", () => {
+        editCategory(type, index);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "category-action delete";
+      deleteButton.textContent = "Supprimer";
+      deleteButton.addEventListener("click", () => {
+        deleteCategory(type, index);
+      });
+
+      actions.appendChild(editButton);
+      actions.appendChild(deleteButton);
+
+      item.appendChild(name);
+      item.appendChild(actions);
+      container.appendChild(item);
+    });
+  }
+
+  function renderCategories() {
+    renderCategoryGroup("expense", expenseCategories);
+    renderCategoryGroup("income", incomeCategories);
+  }
+
+  function addCategory() {
+    const typeInput = prompt(
+      "Type de catégorie :\n1 - Dépense\n2 - Revenu"
+    );
+
+    if (typeInput === null) return;
+
+    const normalizedType = typeInput.trim().toLowerCase();
+
+    if (!["1", "2", "dépense", "depense", "revenu"].includes(normalizedType)) {
+      alert("Choix invalide.");
+      return;
+    }
+
+    const type = ["1", "dépense", "depense"].includes(normalizedType)
+      ? "expense"
+      : "income";
+
+    const name = prompt("Nom de la nouvelle catégorie :");
+
+    if (name === null || !name.trim()) {
+      alert("Le nom de la catégorie est obligatoire.");
+      return;
+    }
+
+    const cleanName = name.trim();
+
+    if (categories[type].some(
+      (item) => item.toLowerCase() === cleanName.toLowerCase()
+    )) {
+      alert("Cette catégorie existe déjà.");
+      return;
+    }
+
+    categories[type].push(cleanName);
+
+    if (!saveCategories()) {
+      categories[type].pop();
+      return;
+    }
+
+    renderCategories();
+    alert("Catégorie ajoutée avec succès !");
+  }
+
+  function editCategory(type, index) {
+    const oldName = categories[type][index];
+    if (oldName === undefined) return;
+
+    const newName = prompt("Nouveau nom :", oldName);
+
+    if (newName === null) return;
+
+    const cleanName = newName.trim();
+
+    if (!cleanName) {
+      alert("Le nom de la catégorie est obligatoire.");
+      return;
+    }
+
+    if (categories[type].some(
+      (item, i) => i !== index &&
+        item.toLowerCase() === cleanName.toLowerCase()
+    )) {
+      alert("Cette catégorie existe déjà.");
+      return;
+    }
+
+    const previousTransactions = transactions.map((item) => ({
+      transaction: item,
+      category: item.category
+    }));
+
+    categories[type][index] = cleanName;
+
+    transactions.forEach((transaction) => {
+      if (
+        transaction.type === type &&
+        transaction.category === oldName
+      ) {
+        transaction.category = cleanName;
+      }
+    });
+
+    if (!saveCategories()) {
+      categories[type][index] = oldName;
+      previousTransactions.forEach((item) => {
+        item.transaction.category = item.category;
+      });
+      return;
+    }
+
+    if (!saveTransactions()) {
+      categories[type][index] = oldName;
+      previousTransactions.forEach((item) => {
+        item.transaction.category = item.category;
+      });
+      saveCategories();
+      return;
+    }
+
+    renderCategories();
+    renderTransactions();
+    alert("Catégorie modifiée avec succès !");
+  }
+
+  function deleteCategory(type, index) {
+    const category = categories[type][index];
+    if (category === undefined) return;
+
+    const used = transactions.some(
+      (item) => item.type === type && item.category === category
+    );
+
+    if (used) {
+      alert(
+        "Cette catégorie est utilisée par une transaction. " +
+        "Modifie d'abord la catégorie de cette transaction."
+      );
+      return;
+    }
+
+    if (!confirm("Supprimer la catégorie « " + category + " » ?")) {
+      return;
+    }
+
+    categories[type].splice(index, 1);
+
+    if (!saveCategories()) {
+      categories[type].splice(index, 0, category);
+      return;
+    }
+
+    renderCategories();
+    alert("Catégorie supprimée.");
+  }
+
+  if (addCategoryButton) {
+    addCategoryButton.addEventListener("click", addCategory);
+  }
+
+  renderCategories();
 
   // ==========================================
   // GESTION DES TRANSACTIONS

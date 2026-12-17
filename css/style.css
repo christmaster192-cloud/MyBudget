@@ -1032,3 +1032,309 @@ select:focus-visible {
     transition: none;
   }
 }
+
+/* =========================================
+   GESTION DES CATÉGORIES
+========================================= */
+
+.categories-card {
+  margin-bottom: 24px;
+  scroll-margin-top: 24px;
+}
+
+.categories-group {
+  margin-top: 24px;
+}
+
+.categories-group h3 {
+  margin-bottom: 12px;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.category-item:hover {
+  border-color: var(--turquoise);
+  transform: translateY(-2px);
+}
+
+.category-name {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.category-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.category-action {
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.category-action.edit {
+  color: var(--turquoise);
+  background: var(--turquoise-light);
+}
+
+.category-action.delete {
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.category-action:hover {
+  filter: brightness(1.1);
+}
+
+@media (max-width: 560px) {
+  .category-item {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .category-action {
+    padding: 7px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-item,
+  .category-action {
+    transition: none;
+  }
+}
+
+/* =========================================
+   FENÊTRES MODALES — MYBUDGET
+========================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-overlay.active {
+  display: flex;
+  animation: modalFadeIn 0.2s ease;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  animation: modalSlideIn 0.25s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 22px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.modal-header p {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 23px;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.modal-field label {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-field input,
+.modal-field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.modal-field input:focus,
+.modal-field select:focus {
+  border-color: var(--turquoise);
+  box-shadow: 0 0 0 3px var(--turquoise-light);
+}
+
+.modal-field input::placeholder {
+  color: var(--text-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-footer button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-cancel {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+}
+
+.modal-footer .btn-primary {
+  background: var(--turquoise);
+  color: #061638;
+}
+
+.modal-footer button:active {
+  transform: scale(0.97);
+}
+
+.modal-choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.modal-choice {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.modal-choice.selected {
+  border-color: var(--turquoise);
+  background: var(--turquoise-light);
+  color: var(--turquoise);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 560px) {
+  .modal-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .modal-card {
+    max-height: 85vh;
+    border-radius: 15px;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 17px;
+  }
+
+  .modal-footer {
+    padding: 14px 17px 17px;
+  }
+
+  .modal-footer button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay.active,
+  .modal-card {
+    animation: none;
+  }
+}
+

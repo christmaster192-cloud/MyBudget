@@ -26,7 +26,7 @@
       <a href="#" class="nav-link active">▦ Tableau de bord</a>
       <a href="#" class="nav-link">↗ Transactions</a>
       <a href="#" class="nav-link">◷ Budgets</a>
-      <a href="#" class="nav-link">▤ Catégories</a>
+      <a href="#categories-section" class="nav-link">▤ Catégories</a>
       <a href="#" class="nav-link">▥ Statistiques</a>
     </nav>
 
@@ -54,7 +54,7 @@
     <a href="#" class="nav-link">↗ Transactions</a>
     <a href="#" class="nav-link">◉ Épargne</a>
     <a href="#" class="nav-link">◷ Budgets</a>
-    <a href="#" class="nav-link">▤ Catégories</a>
+    <a href="#categories-section" class="nav-link">▤ Catégories</a>
     <a href="#" class="nav-link">▥ Statistiques</a>
 
     <div class="sidebar-bottom">
@@ -200,6 +200,64 @@
 
       <div class="transaction-list" id="transaction-list"></div>
     </section>
+
+
+    <!-- GESTION DES CATÉGORIES -->
+    <section class="card categories-card" id="categories-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Gestion des catégories</h2>
+          <p class="text-secondary">
+            Organisez vos revenus et vos dépenses.
+          </p>
+        </div>
+
+        <button type="button" class="btn-primary" id="add-category">
+          + Ajouter
+        </button>
+      </div>
+
+      <div class="categories-group">
+        <h3>Mes dépenses</h3>
+        <div class="categories-list" id="expense-categories"></div>
+      </div>
+
+      <div class="categories-group">
+        <h3>Mes revenus</h3>
+        <div class="categories-list" id="income-categories"></div>
+      </div>
+
+    </section>
+
+    <!-- FENÊTRE MODALE MYBUDGET -->
+    <div class="modal-overlay" id="app-modal" aria-hidden="true">
+      <section class="modal-card" role="dialog" aria-modal="true"
+        aria-labelledby="modal-title">
+        <form id="app-modal-form">
+          <div class="modal-header">
+            <div>
+              <h2 id="modal-title">Nouvelle opération</h2>
+              <p id="modal-description">Renseignez les informations nécessaires.</p>
+            </div>
+            <button type="button" class="modal-close" id="modal-close"
+              aria-label="Fermer">&times;</button>
+          </div>
+
+          <div class="modal-body" id="modal-body"></div>
+
+          <div class="modal-footer">
+            <button type="button" class="modal-cancel" id="modal-cancel">
+              Annuler
+            </button>
+            <button type="submit" class="btn-primary" id="modal-submit">
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <!-- FIN FENÊTRE MODALE -->
 
     <footer class="footer">
       MyBudget © 2026 — Gérez votre argent intelligemment.

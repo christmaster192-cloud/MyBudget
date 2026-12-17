@@ -204,9 +204,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const recentTransactions = [...transactions]
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 20);
+    const recentTransactions = [...transactions].sort(
+      (a, b) => new Date(b.date) - new Date(a.date)
+    );
 
     recentTransactions.forEach((transaction) => {
       const isIncome = transaction.type === "income";
@@ -236,12 +236,117 @@ document.addEventListener("DOMContentLoaded", () => {
       info.appendChild(title);
       info.appendChild(details);
 
+      const actions = document.createElement("div");
+      actions.className = "transaction-actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "transaction-action edit";
+      editButton.textContent = "Modifier";
+      editButton.addEventListener("click", () => {
+        editTransaction(transaction.id);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "transaction-action delete";
+      deleteButton.textContent = "Supprimer";
+      deleteButton.addEventListener("click", () => {
+        deleteTransaction(transaction.id);
+      });
+
+      actions.appendChild(editButton);
+      actions.appendChild(deleteButton);
+
       item.appendChild(icon);
       item.appendChild(info);
       item.appendChild(amount);
+      item.appendChild(actions);
 
       transactionList.appendChild(item);
     });
+  }
+
+  function editTransaction(id) {
+    const transaction = transactions.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!transaction) return;
+
+    const newTitle = prompt("Nom de la transaction :", transaction.title);
+
+    if (newTitle === null) return;
+
+    if (!newTitle.trim()) {
+      alert("Le nom de la transaction est obligatoire.");
+      return;
+    }
+
+    const amountInput = prompt(
+      "Montant en FCFA :",
+      String(transaction.amount)
+    );
+
+    if (amountInput === null) return;
+
+    const newAmount = Number(
+      amountInput.replace(/\s/g, "").replace(",", ".")
+    );
+
+    if (!Number.isFinite(newAmount) || newAmount <= 0) {
+      alert("Saisis un montant valide supérieur à zéro.");
+      return;
+    }
+
+    const newCategory = prompt(
+      "Catégorie :",
+      transaction.category
+    );
+
+    if (newCategory === null) return;
+
+    const previousValues = { ...transaction };
+
+    transaction.title = newTitle.trim();
+    transaction.amount = newAmount;
+    transaction.category = newCategory.trim() || "Autre";
+
+    if (!saveTransactions()) {
+      Object.assign(transaction, previousValues);
+      return;
+    }
+
+    renderTransactions();
+    updateFinancialSummary();
+
+    alert("Transaction modifiée avec succès !");
+  }
+
+  function deleteTransaction(id) {
+    const index = transactions.findIndex(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (index === -1) return;
+
+    const confirmed = confirm(
+      "Veux-tu vraiment supprimer cette transaction ?"
+    );
+
+    if (!confirmed) return;
+
+    const deletedTransaction = transactions.splice(index, 1)[0];
+
+    if (!saveTransactions()) {
+      transactions.splice(index, 0, deletedTransaction);
+      return;
+    }
+
+    renderTransactions();
+    updateFinancialSummary();
+
+    alert("Transaction supprimée avec succès !");
   }
 
   function updateFinancialSummary() {

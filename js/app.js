@@ -107,16 +107,247 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================
-  // TRANSACTIONS (PROVISOIRE)
+  // GESTION DES TRANSACTIONS
   // ==========================================
 
   const addTransaction = document.getElementById("add-transaction");
+  const transactionList = document.getElementById("transaction-list");
+  const balanceDisplay = document.getElementById("balance");
+  const monthlyIncome = document.getElementById("monthly-income");
+  const monthlyExpenses = document.getElementById("monthly-expenses");
+
+  const TRANSACTION_STORAGE_KEY = "mybudget-transactions-v1";
+
+  const demoTransactions = [
+    {
+      id: 1,
+      type: "expense",
+      title: "Courses alimentaires",
+      amount: 25000,
+      category: "Alimentation",
+      date: new Date().toISOString()
+    },
+    {
+      id: 2,
+      type: "income",
+      title: "Salaire",
+      amount: 300000,
+      category: "Revenus",
+      date: new Date().toISOString()
+    },
+    {
+      id: 3,
+      type: "expense",
+      title: "Transport",
+      amount: 15000,
+      category: "Déplacement",
+      date: new Date().toISOString()
+    },
+    {
+      id: 4,
+      type: "expense",
+      title: "Internet",
+      amount: 10000,
+      category: "Abonnement",
+      date: new Date().toISOString()
+    }
+  ];
+
+  let transactions = [];
+
+  try {
+    const storedTransactions = localStorage.getItem(
+      TRANSACTION_STORAGE_KEY
+    );
+
+    if (storedTransactions === null) {
+      transactions = demoTransactions;
+      localStorage.setItem(
+        TRANSACTION_STORAGE_KEY,
+        JSON.stringify(transactions)
+      );
+    } else {
+      const parsedTransactions = JSON.parse(storedTransactions);
+      transactions = Array.isArray(parsedTransactions)
+        ? parsedTransactions
+        : [];
+    }
+  } catch (error) {
+    console.error("Erreur de récupération des transactions.", error);
+    transactions = [];
+  }
+
+  function saveTransactions() {
+    try {
+      localStorage.setItem(
+        TRANSACTION_STORAGE_KEY,
+        JSON.stringify(transactions)
+      );
+      return true;
+    } catch (error) {
+      alert("Impossible de sauvegarder les transactions sur cet appareil.");
+      console.error(error);
+      return false;
+    }
+  }
+
+  function renderTransactions() {
+    if (!transactionList) return;
+
+    transactionList.innerHTML = "";
+
+    if (transactions.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Aucune transaction enregistrée.";
+      transactionList.appendChild(empty);
+      return;
+    }
+
+    const recentTransactions = [...transactions]
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 20);
+
+    recentTransactions.forEach((transaction) => {
+      const isIncome = transaction.type === "income";
+
+      const item = document.createElement("div");
+      item.className = "transaction";
+
+      const icon = document.createElement("div");
+      icon.className = "transaction-icon";
+      icon.textContent = isIncome ? "↙" : "↗";
+
+      const info = document.createElement("div");
+      info.className = "transaction-info";
+
+      const title = document.createElement("strong");
+      title.textContent = transaction.title;
+
+      const details = document.createElement("small");
+      details.textContent =
+        transaction.category + " · " + formatDate(transaction.date);
+
+      const amount = document.createElement("strong");
+      amount.className = isIncome ? "text-success" : "text-danger";
+      amount.textContent =
+        (isIncome ? "+" : "−") + " " + formatMoney(transaction.amount);
+
+      info.appendChild(title);
+      info.appendChild(details);
+
+      item.appendChild(icon);
+      item.appendChild(info);
+      item.appendChild(amount);
+
+      transactionList.appendChild(item);
+    });
+  }
+
+  function updateFinancialSummary() {
+    const now = new Date();
+
+    const totalIncome = transactions
+      .filter((transaction) => transaction.type === "income")
+      .reduce((total, transaction) => total + transaction.amount, 0);
+
+    const totalExpenses = transactions
+      .filter((transaction) => transaction.type === "expense")
+      .reduce((total, transaction) => total + transaction.amount, 0);
+
+    const currentMonthTransactions = transactions.filter((transaction) => {
+      const date = new Date(transaction.date);
+
+      return !Number.isNaN(date.getTime()) &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+    });
+
+    const incomeThisMonth = currentMonthTransactions
+      .filter((transaction) => transaction.type === "income")
+      .reduce((total, transaction) => total + transaction.amount, 0);
+
+    const expensesThisMonth = currentMonthTransactions
+      .filter((transaction) => transaction.type === "expense")
+      .reduce((total, transaction) => total + transaction.amount, 0);
+
+    if (balanceDisplay) {
+      balanceDisplay.textContent = formatMoney(
+        totalIncome - totalExpenses
+      );
+    }
+
+    if (monthlyIncome) {
+      monthlyIncome.textContent = formatMoney(incomeThisMonth);
+    }
+
+    if (monthlyExpenses) {
+      monthlyExpenses.textContent = formatMoney(expensesThisMonth);
+    }
+  }
 
   if (addTransaction) {
     addTransaction.addEventListener("click", () => {
-      alert("La fonctionnalité d'ajout de transaction sera bientôt disponible !");
+      const selectedType = prompt(
+        "Quel type de transaction ?\n1 - Revenu\n2 - Dépense"
+      );
+
+      if (selectedType === null) return;
+
+      const normalizedType = selectedType.trim().toLowerCase();
+
+      if (!["1", "2", "revenu", "dépense", "depense"].includes(normalizedType)) {
+        alert("Choix invalide. Saisis 1 pour un revenu ou 2 pour une dépense.");
+        return;
+      }
+
+      const type = ["1", "revenu"].includes(normalizedType)
+        ? "income"
+        : "expense";
+
+      const title = prompt("Nom de la transaction :");
+
+      if (title === null || !title.trim()) {
+        alert("Le nom de la transaction est obligatoire.");
+        return;
+      }
+
+      const amountInput = prompt("Montant en FCFA :");
+
+      if (amountInput === null) return;
+
+      const amount = Number(
+        amountInput.replace(/\s/g, "").replace(",", ".")
+      );
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Saisis un montant valide supérieur à zéro.");
+        return;
+      }
+
+      const category = prompt("Catégorie de la transaction :") || "Autre";
+
+      const transaction = {
+        id: Date.now(),
+        type: type,
+        title: title.trim(),
+        amount: amount,
+        category: category.trim() || "Autre",
+        date: new Date().toISOString()
+      };
+
+      transactions.unshift(transaction);
+
+      saveTransactions();
+      renderTransactions();
+      updateFinancialSummary();
+
+      alert("Transaction enregistrée avec succès !");
     });
   }
+
+  renderTransactions();
+  updateFinancialSummary();
 
   // ==========================================
   // GESTION DE L'ÉPARGNE

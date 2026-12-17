@@ -110,14 +110,14 @@
       <article class="card summary-card">
         <div class="summary-icon income-icon">↙</div>
         <p class="text-secondary">Revenus</p>
-        <h2 class="text-success">300 000 FCFA</h2>
+        <h2 class="text-success" id="monthly-income">300 000 FCFA</h2>
         <small>Ce mois-ci</small>
       </article>
 
       <article class="card summary-card">
         <div class="summary-icon expense-icon">↗</div>
         <p class="text-secondary">Dépenses</p>
-        <h2 class="text-danger">50 000 FCFA</h2>
+        <h2 class="text-danger" id="monthly-expenses">50 000 FCFA</h2>
         <small>Ce mois-ci</small>
       </article>
 
@@ -185,9 +185,6 @@
     </section>
 
     <!-- TRANSACTIONS -->
-    <section class="card transactions-card"></section>
-
-    <!-- TRANSACTIONS -->
     <section class="card transactions-card">
 
       <div class="section-header">
@@ -201,45 +198,7 @@
         </button>
       </div>
 
-      <div class="transaction-list">
-
-        <div class="transaction">
-          <div class="transaction-icon">🛒</div>
-          <div class="transaction-info">
-            <strong>Courses alimentaires</strong>
-            <small>Alimentation · Aujourd'hui</small>
-          </div>
-          <strong class="text-danger">-25 000 FCFA</strong>
-        </div>
-
-        <div class="transaction">
-          <div class="transaction-icon">💼</div>
-          <div class="transaction-info">
-            <strong>Salaire</strong>
-            <small>Revenus · Ce mois-ci</small>
-          </div>
-          <strong class="text-success">+300 000 FCFA</strong>
-        </div>
-
-        <div class="transaction">
-          <div class="transaction-icon">🚕</div>
-          <div class="transaction-info">
-            <strong>Transport</strong>
-            <small>Déplacement · Cette semaine</small>
-          </div>
-          <strong class="text-danger">-15 000 FCFA</strong>
-        </div>
-
-        <div class="transaction">
-          <div class="transaction-icon">📱</div>
-          <div class="transaction-info">
-            <strong>Internet</strong>
-            <small>Abonnement · Ce mois-ci</small>
-          </div>
-          <strong class="text-danger">-10 000 FCFA</strong>
-        </div>
-
-      </div>
+      <div class="transaction-list" id="transaction-list"></div>
     </section>
 
     <footer class="footer">

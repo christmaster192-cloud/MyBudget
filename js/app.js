@@ -4,15 +4,14 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ÉLÉMENTS HTML
+  // ==========================================
+  // GESTION DU THÈME
+  // ==========================================
+
   const themeToggle = document.getElementById("theme-toggle");
   const themeIcon = document.getElementById("theme-icon");
   const themeLabel = document.getElementById("theme-label");
   const currentDate = document.getElementById("current-date");
-
-  // ==========================================
-  // GESTION DU THÈME
-  // ==========================================
 
   const savedTheme = localStorage.getItem("mybudget-theme");
   const initialTheme = savedTheme === "light" ? "light" : "dark";
@@ -23,15 +22,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (theme === "dark") {
       if (themeIcon) themeIcon.textContent = "☀";
       if (themeLabel) themeLabel.textContent = "Mode clair";
-      if (themeToggle) {
-        themeToggle.setAttribute("aria-label", "Activer le mode clair");
-      }
+      if (themeToggle) themeToggle.setAttribute("aria-label", "Activer le mode clair");
     } else {
       if (themeIcon) themeIcon.textContent = "☾";
       if (themeLabel) themeLabel.textContent = "Mode sombre";
-      if (themeToggle) {
-        themeToggle.setAttribute("aria-label", "Activer le mode sombre");
-      }
+      if (themeToggle) themeToggle.setAttribute("aria-label", "Activer le mode sombre");
     }
 
     localStorage.setItem("mybudget-theme", theme);
@@ -57,18 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
       month: "long",
       year: "numeric"
     }).format(new Date());
-  }
-
-  // ==========================================
-  // AJOUT DE TRANSACTION (PROVISOIRE)
-  // ==========================================
-
-  const addTransaction = document.getElementById("add-transaction");
-
-  if (addTransaction) {
-    addTransaction.addEventListener("click", () => {
-      alert("La fonctionnalité d'ajout de transaction sera bientôt disponible !");
-    });
   }
 
   // ==========================================
@@ -106,33 +89,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (menuToggle) {
     menuToggle.addEventListener("click", () => {
-      const isOpen = mobileMenu.classList.contains("is-open");
-
-      if (isOpen) {
-        closeMenu();
-      } else {
-        openMenu();
-      }
+      mobileMenu.classList.contains("is-open") ? closeMenu() : openMenu();
     });
   }
 
-  if (menuClose) {
-    menuClose.addEventListener("click", closeMenu);
-  }
-
-  if (menuOverlay) {
-    menuOverlay.addEventListener("click", closeMenu);
-  }
+  if (menuClose) menuClose.addEventListener("click", closeMenu);
+  if (menuOverlay) menuOverlay.addEventListener("click", closeMenu);
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeMenu();
-    }
+    if (event.key === "Escape") closeMenu();
   });
 
   if (mobileMenu) {
     mobileMenu.querySelectorAll(".nav-link").forEach((link) => {
       link.addEventListener("click", closeMenu);
+    });
+  }
+
+  // ==========================================
+  // TRANSACTIONS (PROVISOIRE)
+  // ==========================================
+
+  const addTransaction = document.getElementById("add-transaction");
+
+  if (addTransaction) {
+    addTransaction.addEventListener("click", () => {
+      alert("La fonctionnalité d'ajout de transaction sera bientôt disponible !");
     });
   }
 
@@ -151,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const savingsEditTarget = document.getElementById("savings-edit-target");
 
   const savingsStatus = document.querySelector(".savings-status");
+  const savingsHistory = document.getElementById("savings-history");
 
   const STORAGE_KEY = "mybudget-savings-v1";
 
@@ -181,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : [];
     }
   } catch (error) {
-    console.warn("Impossible de récupérer les données d'épargne.", error);
+    console.warn("Erreur de récupération des données d'épargne.", error);
   }
 
   // FORMATAGE DES MONTANTS
@@ -192,7 +175,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }).format(amount) + " FCFA";
   }
 
-  // SAUVEGARDE
+  // FORMATAGE DES DATES
+
+  function formatDate(date) {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Date inconnue";
+    }
+
+    return new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(parsedDate);
+  }
+
+  // SAUVEGARDE DES DONNÉES
 
   function saveSavings() {
     try {
@@ -203,7 +204,71 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // MISE À JOUR DE L'INTERFACE
+  // AFFICHAGE DE L'HISTORIQUE
+
+  function renderSavingsHistory() {
+    if (!savingsHistory) return;
+
+    savingsHistory.innerHTML = "";
+
+    const operations = savings.history.filter((operation) =>
+      operation &&
+      ["Dépôt", "Retrait"].includes(operation.type) &&
+      Number.isFinite(operation.amount) &&
+      operation.amount > 0
+    );
+
+    if (operations.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+
+      const icon = document.createElement("span");
+      icon.textContent = "🐷";
+
+      const message = document.createElement("p");
+      message.textContent = "Aucune opération pour le moment.";
+
+      empty.appendChild(icon);
+      empty.appendChild(message);
+      savingsHistory.appendChild(empty);
+      return;
+    }
+
+    operations.slice(0, 20).forEach((operation) => {
+      const isDeposit = operation.type === "Dépôt";
+
+      const item = document.createElement("div");
+      item.className = "history-item";
+
+      const icon = document.createElement("div");
+      icon.className = "history-icon " + (isDeposit ? "deposit" : "withdraw");
+      icon.textContent = isDeposit ? "↓" : "↑";
+
+      const info = document.createElement("div");
+      info.className = "history-info";
+
+      const title = document.createElement("strong");
+      title.textContent = operation.type;
+
+      const date = document.createElement("small");
+      date.textContent = formatDate(operation.date);
+
+      info.appendChild(title);
+      info.appendChild(date);
+
+      const amount = document.createElement("div");
+      amount.className = "history-amount " + (isDeposit ? "deposit" : "withdraw");
+      amount.textContent = (isDeposit ? "+" : "−") + " " + formatMoney(operation.amount);
+
+      item.appendChild(icon);
+      item.appendChild(info);
+      item.appendChild(amount);
+
+      savingsHistory.appendChild(item);
+    });
+  }
+
+  // MISE À JOUR DE LA CARTE ÉPARGNE
 
   function updateSavingsDisplay() {
     const percentage = savings.target > 0
@@ -230,10 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
       savingsProgress.setAttribute("role", "progressbar");
       savingsProgress.setAttribute("aria-valuemin", "0");
       savingsProgress.setAttribute("aria-valuemax", "100");
-      savingsProgress.setAttribute(
-        "aria-valuenow",
-        Math.round(displayedPercentage)
-      );
+      savingsProgress.setAttribute("aria-valuenow", Math.round(displayedPercentage));
     }
 
     if (savingsRemaining) {
@@ -247,9 +309,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ? "Objectif atteint"
         : "En cours";
     }
+
+    renderSavingsHistory();
   }
 
-  // ENREGISTREMENT D'UNE OPÉRATION
+  // AJOUT D'UNE OPÉRATION À L'HISTORIQUE
 
   function addSavingsHistory(type, amount) {
     savings.history.unshift({
@@ -262,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSavingsDisplay();
   }
 
-  // CONVERSION ET VALIDATION DES SAISIES
+  // VALIDATION DES MONTANTS
 
   function askAmount(message) {
     const answer = prompt(message);
@@ -290,7 +354,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (amount === null) return;
 
       savings.amount += amount;
-
       addSavingsHistory("Dépôt", amount);
 
       alert("Dépôt enregistré avec succès !");
@@ -317,14 +380,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       savings.amount -= amount;
-
       addSavingsHistory("Retrait", amount);
 
       alert("Retrait enregistré avec succès !");
     });
   }
 
-  // MODIFIER L'OBJECTIF
+  // MODIFICATION DE L'OBJECTIF
 
   if (savingsEditTarget) {
     savingsEditTarget.addEventListener("click", () => {
@@ -352,144 +414,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // AFFICHAGE INITIAL
 
   updateSavingsDisplay();
-
-  console.log("MyBudget est initialisé avec succès !");
-});// ==========================================
-// MYBUDGET — APPLICATION JAVASCRIPT
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", () => {
-
-  // ÉLÉMENTS HTML
-  const themeToggle = document.getElementById("theme-toggle");
-  const themeIcon = document.getElementById("theme-icon");
-  const themeLabel = document.getElementById("theme-label");
-  const currentDate = document.getElementById("current-date");
-
-  // GESTION DU THÈME
-  const savedTheme = localStorage.getItem("mybudget-theme");
-  const initialTheme = savedTheme === "light" ? "light" : "dark";
-
-  function applyTheme(theme) {
-    document.body.dataset.theme = theme;
-
-    if (theme === "dark") {
-      if (themeIcon) themeIcon.textContent = "☀";
-      if (themeLabel) themeLabel.textContent = "Mode clair";
-      if (themeToggle) {
-        themeToggle.setAttribute("aria-label", "Activer le mode clair");
-      }
-    } else {
-      if (themeIcon) themeIcon.textContent = "☾";
-      if (themeLabel) themeLabel.textContent = "Mode sombre";
-      if (themeToggle) {
-        themeToggle.setAttribute("aria-label", "Activer le mode sombre");
-      }
-    }
-
-    localStorage.setItem("mybudget-theme", theme);
-  }
-
-  applyTheme(initialTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const currentTheme = document.body.dataset.theme;
-      const newTheme = currentTheme === "dark" ? "light" : "dark";
-      applyTheme(newTheme);
-    });
-  }
-
-  // AFFICHAGE DE LA DATE
-  if (currentDate) {
-    currentDate.textContent = new Intl.DateTimeFormat("fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(new Date());
-  }
-
-  // AJOUT DE TRANSACTION (PROVISOIRE)
-  const addTransaction = document.getElementById("add-transaction");
-
-  if (addTransaction) {
-    addTransaction.addEventListener("click", () => {
-      alert("La fonctionnalité d'ajout de transaction sera bientôt disponible !");
-    });
-  }
-
-  // ==========================================
-  // MENU MOBILE
-  // ==========================================
-
-  const menuToggle = document.getElementById("menu-toggle");
-  const mobileMenu = document.getElementById("mobile-menu");
-  const menuOverlay = document.getElementById("menu-overlay");
-  const menuClose = document.getElementById("menu-close");
-
-  function openMenu() {
-    if (!menuToggle || !mobileMenu || !menuOverlay) return;
-
-    mobileMenu.classList.add("is-open");
-    menuOverlay.classList.add("is-visible");
-    menuToggle.classList.add("is-open");
-    document.body.classList.add("menu-open");
-
-    menuToggle.setAttribute("aria-expanded", "true");
-    menuToggle.setAttribute("aria-label", "Fermer le menu");
-  }
-
-  function closeMenu() {
-    if (!menuToggle || !mobileMenu || !menuOverlay) return;
-
-    mobileMenu.classList.remove("is-open");
-    menuOverlay.classList.remove("is-visible");
-    menuToggle.classList.remove("is-open");
-    document.body.classList.remove("menu-open");
-
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Ouvrir le menu");
-  }
-
-  // Bouton hamburger
-  if (menuToggle) {
-    menuToggle.addEventListener("click", () => {
-      const isOpen = mobileMenu.classList.contains("is-open");
-
-      if (isOpen) {
-        closeMenu();
-      } else {
-        openMenu();
-      }
-    });
-  }
-
-  // Bouton de fermeture
-  if (menuClose) {
-    menuClose.addEventListener("click", closeMenu);
-  }
-
-  // Clic sur le fond sombre
-  if (menuOverlay) {
-    menuOverlay.addEventListener("click", closeMenu);
-  }
-
-  // Touche Échap
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeMenu();
-    }
-  });
-
-  // Fermeture après sélection d'une rubrique
-  if (mobileMenu) {
-    mobileMenu.querySelectorAll(".nav-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        closeMenu();
-      });
-    });
-  }
 
   console.log("MyBudget est initialisé avec succès !");
 });

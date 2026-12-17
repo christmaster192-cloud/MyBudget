@@ -864,3 +864,116 @@ select:focus-visible {
   }
 }
 
+
+/* =========================================
+   HISTORIQUE DE L'EPARGNE
+========================================= */
+
+.savings-history-card {
+  margin-bottom: 24px;
+  min-width: 0;
+}
+
+.savings-history-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 19px;
+}
+
+.history-icon.deposit {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.history-icon.withdraw {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.history-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-info strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.history-info small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.history-amount {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-amount.deposit {
+  color: var(--success);
+}
+
+.history-amount.withdraw {
+  color: var(--danger);
+}
+
+.history-empty {
+  text-align: center;
+  padding: 30px 12px;
+  color: var(--text-secondary);
+}
+
+.history-empty span {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.history-empty p {
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .history-item {
+    gap: 9px;
+  }
+
+  .history-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .history-amount {
+    font-size: 12px;
+  }
+}
+
